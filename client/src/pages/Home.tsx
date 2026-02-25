@@ -26,7 +26,16 @@ import {
   Gift,
   CheckCircle,
   ExternalLink,
+  Send,
+  Loader2,
+  User,
+  Calendar,
 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 
 // ===== REAL PHOTOS OF CARLA (new uniform only) =====
 const PHOTOS = {
@@ -91,6 +100,8 @@ function WaveDivider({ flip = false, color = "var(--color-cream)" }: { flip?: bo
 function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
+  const [, navigate] = useLocation();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -147,6 +158,24 @@ function Navigation() {
               {link.label}
             </a>
           ))}
+          {isAuthenticated && user?.role === "admin" && (
+            <button
+              onClick={() => navigate("/admin")}
+              className="text-sm font-medium tracking-wide transition-colors duration-300 hover:opacity-80"
+              style={{ fontFamily: "var(--font-body)", color: isScrolled ? "#2C4A3E" : "#fff" }}
+            >
+              Beheer
+            </button>
+          )}
+          {isAuthenticated && user?.role !== "admin" && (
+            <button
+              onClick={() => navigate("/mijn-afspraken")}
+              className="text-sm font-medium tracking-wide transition-colors duration-300 hover:opacity-80"
+              style={{ fontFamily: "var(--font-body)", color: isScrolled ? "#2C4A3E" : "#fff" }}
+            >
+              Mijn Afspraken
+            </button>
+          )}
           <a
             href="tel:023-7502740"
             className="px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-[1.03]"
@@ -189,6 +218,24 @@ function Navigation() {
                 {link.label}
               </a>
             ))}
+            {isAuthenticated && user?.role === "admin" && (
+              <button
+                onClick={() => { setIsMobileOpen(false); navigate("/admin"); }}
+                className="text-base font-medium py-2 text-left"
+                style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+              >
+                Beheer paneel
+              </button>
+            )}
+            {isAuthenticated && user?.role !== "admin" && (
+              <button
+                onClick={() => { setIsMobileOpen(false); navigate("/mijn-afspraken"); }}
+                className="text-base font-medium py-2 text-left"
+                style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+              >
+                Mijn Afspraken
+              </button>
+            )}
             <a
               href="tel:023-7502740"
               className="mt-2 px-5 py-3 rounded-full text-center text-sm font-semibold"
@@ -1059,6 +1106,86 @@ function CadeaubonSection() {
   );
 }
 
+// ==================== CONTACT FORM ====================
+function ContactForm() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [sent, setSent] = useState(false);
+
+  const sendMut = trpc.contact.send.useMutation({
+    onSuccess: () => { setSent(true); setForm({ name: "", email: "", phone: "", message: "" }); },
+    onError: (e) => toast.error("Verzenden mislukt: " + e.message),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMut.mutate(form);
+  };
+
+  if (sent) {
+    return (
+      <div className="rounded-2xl p-8 text-center" style={{ backgroundColor: "rgba(245,240,235,0.08)", border: "1px solid rgba(245,240,235,0.12)" }}>
+        <CheckCircle size={40} style={{ color: "#C4704B" }} className="mx-auto mb-4" />
+        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "var(--font-display)", color: "#F5F0EB" }}>Bericht verzonden!</h3>
+        <p className="text-sm" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.7)" }}>Ik neem zo snel mogelijk contact met u op.</p>
+        <button onClick={() => setSent(false)} className="mt-4 text-sm underline" style={{ color: "#C4704B" }}>Nieuw bericht</button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-3xl p-6 lg:p-8 space-y-4" style={{ backgroundColor: "rgba(245,240,235,0.08)", border: "1px solid rgba(245,240,235,0.12)" }}>
+      <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "var(--font-display)", color: "#F5F0EB" }}>Stuur een bericht</h3>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="cf-name" className="block text-sm font-medium mb-1" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.8)" }}>Naam *</label>
+          <input
+            id="cf-name" type="text" required
+            value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+            className="w-full rounded-xl px-4 py-2.5 text-sm bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#C4704B]"
+            placeholder="Uw naam"
+          />
+        </div>
+        <div>
+          <label htmlFor="cf-email" className="block text-sm font-medium mb-1" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.8)" }}>E-mail *</label>
+          <input
+            id="cf-email" type="email" required
+            value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+            className="w-full rounded-xl px-4 py-2.5 text-sm bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#C4704B]"
+            placeholder="uw@email.nl"
+          />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="cf-phone" className="block text-sm font-medium mb-1" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.8)" }}>Telefoon</label>
+        <input
+          id="cf-phone" type="tel"
+          value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+          className="w-full rounded-xl px-4 py-2.5 text-sm bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#C4704B]"
+          placeholder="Uw telefoonnummer"
+        />
+      </div>
+      <div>
+        <label htmlFor="cf-message" className="block text-sm font-medium mb-1" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.8)" }}>Bericht *</label>
+        <textarea
+          id="cf-message" rows={4} required
+          value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+          className="w-full rounded-xl px-4 py-2.5 text-sm bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#C4704B] resize-none"
+          placeholder="Uw vraag of opmerking..."
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={sendMut.isPending}
+        className="w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-60"
+        style={{ backgroundColor: "#C4704B", color: "#fff", fontFamily: "var(--font-body)" }}
+      >
+        {sendMut.isPending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+        {sendMut.isPending ? "Verzenden..." : "Bericht versturen"}
+      </button>
+    </form>
+  );
+}
+
 // ==================== CONTACT ====================
 function ContactSection() {
   return (
@@ -1114,6 +1241,23 @@ function ContactSection() {
                     className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
                     style={{ backgroundColor: "rgba(196,112,75,0.2)" }}
                   >
+                    <Mail size={20} style={{ color: "#C4704B" }} />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm mb-1" style={{ fontFamily: "var(--font-body)", color: "#F5F0EB" }}>
+                      E-mail
+                    </p>
+                    <a href="mailto:info@carlajans.nl" className="text-base hover:underline block" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.75)" }}>
+                      info@carlajans.nl
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: "rgba(196,112,75,0.2)" }}
+                  >
                     <MapPin size={20} style={{ color: "#C4704B" }} />
                   </div>
                   <div>
@@ -1149,27 +1293,27 @@ function ContactSection() {
               </div>
             </AnimatedSection>
 
-            {/* Map */}
+            {/* Contact form */}
             <AnimatedSection>
-              <div
-                className="rounded-3xl p-6 lg:p-8 h-full flex flex-col"
-                style={{ backgroundColor: "rgba(245,240,235,0.08)", border: "1px solid rgba(245,240,235,0.12)" }}
-              >
-                <div className="rounded-2xl overflow-hidden flex-1 min-h-[300px] lg:min-h-[400px]">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2430.5!2d4.6567!3d52.4325!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c5f0a0a0a0a0a0%3A0x0!2sJ.+Paxtonstraat+77%2C+1992+BN+Velserbroek!5e0!3m2!1snl!2snl!4v1700000000000!5m2!1snl!2snl"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title="Locatie Carla Jans Pedicure"
-                  />
-                </div>
-              </div>
+              <ContactForm />
             </AnimatedSection>
           </div>
+
+          {/* Google Maps */}
+          <AnimatedSection className="mt-12">
+            <div className="rounded-3xl overflow-hidden" style={{ height: "350px" }}>
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2430.5!2d4.6567!3d52.4325!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c5f0a0a0a0a0a0%3A0x0!2sJ.+Paxtonstraat+77%2C+1992+BN+Velserbroek!5e0!3m2!1snl!2snl!4v1700000000000!5m2!1snl!2snl"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Locatie Carla Jans Pedicure"
+              />
+            </div>
+          </AnimatedSection>
         </div>
       </div>
     </section>
@@ -1228,10 +1372,54 @@ function Footer() {
   );
 }
 
+// ==================== RICH SNIPPETS ====================
+function RichSnippets() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": "https://www.carlajans.nl",
+    "name": "Carla Jans Medisch Pedicure",
+    "description": "Professionele medisch pedicure praktijk in Velserbroek. Gediplomeerd lid ProVoet en ProCert gecertificeerd.",
+    "url": "https://www.carlajans.nl",
+    "telephone": "+31235381991",
+    "email": "info@carlajans.nl",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "J. Paxtonstraat 77",
+      "addressLocality": "Velserbroek",
+      "postalCode": "1992 BN",
+      "addressCountry": "NL"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 52.4325,
+      "longitude": 4.6567
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday"], "opens": "08:30", "closes": "18:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "08:30", "closes": "13:00" }
+    ],
+    "priceRange": "€€",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/310419663028638523/IUshKyKltdDeCxKk.jpeg",
+    "sameAs": ["https://www.provoet.nl", "https://www.stichtingprocert.nl"]
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
 // ==================== MAIN HOME PAGE ====================
 export default function Home() {
+  const { user } = useAuth();
+  const [, navigate] = useLocation();
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#FDFBF7" }}>
+      <RichSnippets />
       <Navigation />
       <HeroSection />
       <TrustBadges />
