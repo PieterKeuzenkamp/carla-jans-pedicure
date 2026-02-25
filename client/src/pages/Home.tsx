@@ -3,6 +3,7 @@
  * Design: "Aards Wellness" – Organic Warmth
  * Colors: Terracotta (#C4704B), Cream (#F5F0EB), Forest Green (#2C4A3E), Blush (#E8D5CC)
  * Fonts: Playfair Display (display), Nunito (body)
+ * ALLEEN echte foto's van Carla (nieuw uniform grijs/wit) + sfeerbeelden zonder personen
  */
 
 import { useState, useEffect, useRef } from "react";
@@ -22,15 +23,26 @@ import {
   Hand,
   Menu,
   X,
+  Gift,
+  CheckCircle,
+  ExternalLink,
 } from "lucide-react";
 
-// Image URLs
-const IMAGES = {
-  hero: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/MPOz5nBvycQI6yaV5HZe2q-img-1_1771966932000_na1fn_aGVyby1wZWRpY3VyZQ.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L01QT3o1bkJ2eWNRSTZ5YVY1SFplMnEtaW1nLTFfMTc3MTk2NjkzMjAwMF9uYTFmbl9hR1Z5Ynkxd1pXUnBZM1Z5WlEuanBnP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLHdfMTkyMCxoXzE5MjAvZm9ybWF0LHdlYnAvcXVhbGl0eSxxXzgwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk4NzYxNjAwfX19XX0_&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=pOWAKAtFGm8pAe68gmjIPoOyEBNlOC-T78NiipnlWI~huaoh2w4LxfqLIEoXo2n9DLOe2AHK~moGe5~ZZ8JcLH09qMKCO~UlZnYh67kJJFxK7UUMWpUS4oTVNBwaV15xxR4yLs6ZF45kswbuVGhufu41iM8B9-HqM9RVeGcpuHowPWrNFeobU1F4TrNERl8H3oU7Lu7EJ7SdlTrx1F3OI3tNpXcFlOvWjDOC9-DiuXg-yLGkmO59Q6EYAhkYRNc93KBDLICresMXfe58M-RCu--Hn40BsC-1dliWcjAtXLsdU9JF3t7nfU2OGTr4oFV-~THTRL0rPnzkup84IfwoPQ__",
-  about: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/MPOz5nBvycQI6yaV5HZe2q-img-2_1771966923000_na1fn_YWJvdXQtY2FybGE.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L01QT3o1bkJ2eWNRSTZ5YVY1SFplMnEtaW1nLTJfMTc3MTk2NjkyMzAwMF9uYTFmbl9ZV0p2ZFhRdFkyRnliR0UuanBnP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLHdfMTkyMCxoXzE5MjAvZm9ybWF0LHdlYnAvcXVhbGl0eSxxXzgwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk4NzYxNjAwfX19XX0_&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=otM5Q7F~xma54zKgC4VXq6reYUgeuoIcCMubMPlSKhRKIUzc9dGSwmGEY0ggDXcJeT96gVOObr~1IFgk7pR8pmaCLU4rKD4F5wRebShkb-OnhMAckbAxyfc8rkMJTR~SNB142E2lL795RYL1g3CsU9EhegPxnEXL1xiWfRpXXEBge0S4RTdCPc-HN6jmDQ9~XhXjP2BnhmtAIwQhwv9P5fx~z9AUoL7-cQfjIcjZuPiSOzdl3ROMgZfBQY8PI-tJHh5p7i0yfytd70Bm5ddDwG6TExdF7nvHNa9HRjbXFaFds6wQ4VBQkLA2HWClEnHNW0jezTvZHiUd794QIZlYqw__",
-  treatmentRoom: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/MPOz5nBvycQI6yaV5HZe2q-img-3_1771966930000_na1fn_dHJlYXRtZW50LXJvb20.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L01QT3o1bkJ2eWNRSTZ5YVY1SFplMnEtaW1nLTNfMTc3MTk2NjkzMDAwMF9uYTFmbl9kSEpsWVhSdFpXNTBMWEp2YjIwLmpwZz94LW9zcy1wcm9jZXNzPWltYWdlL3Jlc2l6ZSx3XzE5MjAsaF8xOTIwL2Zvcm1hdCx3ZWJwL3F1YWxpdHkscV84MCIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=ZAymuknv68dac4ZGYSYf6swoJaHpffPphljepsiaDNV0TGix-StPvG3Ea3ukvZrXUJXnPYWdvHUGacwLypPjhGsjtIFWKm24m6NKHl1lB67-taobLPV0XHq2QLITISP283Wfjp-YQA0hXFReZW9kPpt1FqY-dJz1bwN07n3AGgfb6bg0HnrR7fGmQNFmLynNZlgQT0sudPkjsREpWY~4cSPIPmXO9euQ7Sjm-iSh6-uhDbGGc8GY37Ro0LTUTgm1a7MPrGSWLCndSY9QwsNSzvZ7XNd8afBJ4elxnKhjXWLR-joB-lsVhd~hKKnN4uTDzqgfs3SmMxBM-ZPuP8ynkQ__",
-  footCare: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/MPOz5nBvycQI6yaV5HZe2q-img-4_1771966925000_na1fn_Zm9vdC1jYXJlLWRldGFpbA.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L01QT3o1bkJ2eWNRSTZ5YVY1SFplMnEtaW1nLTRfMTc3MTk2NjkyNTAwMF9uYTFmbl9abTl2ZEMxallYSmxMV1JsZEdGcGJBLmpwZz94LW9zcy1wcm9jZXNzPWltYWdlL3Jlc2l6ZSx3XzE5MjAsaF8xOTIwL2Zvcm1hdCx3ZWJwL3F1YWxpdHkscV84MCIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=bf5XRsLENDVLQ4JblcFd0ocd4t8fQvcy0qX4TcyUjYQZhFmMWOGcWQnhxJ-WjH3De7JRW6D5OlntSy7y159WHPAu~uH5PwSP1ZtSsI70U1pNCIDPPtCKNtuKviGiD4mSMJkNgDFlOX05TN1p4O6ZJwn~~BUspQvvhhLPdcg4ecHIDE7wXgzP9HAYnsfZ9NNRdjjnRO-Aor8H1gNM6KN-W5kgPs93o0QmttRsko9DHOnuoAowL2-uojqePIhUBhBFP5ZXIRVc-2VUeZLKRiKNf9lZBtcK73~t-ZO9N93Bia1hNGFdnUqKnEAAQlALgaWKd4u768yaR~XAic3xF0nBhA__",
-  velserbroek: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/MPOz5nBvycQI6yaV5HZe2q-img-5_1771966932000_na1fn_dmVsc2VyYnJvZWstbmF0dXJl.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L01QT3o1bkJ2eWNRSTZ5YVY1SFplMnEtaW1nLTVfMTc3MTk2NjkzMjAwMF9uYTFmbl9kbVZzYzJWeVluSnZaV3N0Ym1GMGRYSmwuanBnP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLHdfMTkyMCxoXzE5MjAvZm9ybWF0LHdlYnAvcXVhbGl0eSxxXzgwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk4NzYxNjAwfX19XX0_&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=Ujb2vcisi6KJBfQZu-psU6SCTrMHWyR0d3Rohooul~JUwn4bgSVIrQooiteTUVoatF9xbC5nxaFBZoPelVV93AAHQxrO4Y5xYhz6vyvkaFss6DJseGO1Jlq0w-PYFh2EqLfBd~5lBGXqZCCJdVHybWs4v4eXeWew9lGVysOpo6NCi9nY4UdgX12oaRowc29Hh~jqo3BexNN1XBb9khO9CxRyWmflzno~67pPizdeeNtwR-H6JRfWN2YaaWLk8e8WOFxui8~OZHM5BZEkxQ1Yuf33h6BmzKKT~N4FJOdWWx1lDPn5bgMX6o-agKjAibZtSdLHsah--OG-G5RPVxnGRQ__",
+// ===== REAL PHOTOS OF CARLA (new uniform only) =====
+const PHOTOS = {
+  // Carla aan het werk met mondkapje - nieuw uniform grijs/wit
+  carlaWorking: "https://files.manuscdn.com/user_upload_by_module/session_file/310419663028638523/JgWDvZWhPKMCCdGO.jpeg",
+  // Carla bij deur met ProVoet bord - nieuw uniform grijs/wit
+  carlaDoor: "https://files.manuscdn.com/user_upload_by_module/session_file/310419663028638523/IUshKyKltdDeCxKk.jpeg",
+  // Carla lachend in praktijk - nieuw uniform grijs/wit
+  carlaSmiling: "https://files.manuscdn.com/user_upload_by_module/session_file/310419663028638523/wUtxpKHUaCrrQqOm.jpeg",
+};
+
+// ===== GENERATED ATMOSPHERE IMAGES (no people) =====
+const ATMOSPHERE = {
+  heroBg: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/RaRQ8UxdtfH5a2q2ZBAQ4p-img-1_1771981222000_na1fn_aGVyby1iZy13YXJt.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L1JhUlE4VXhkdGZINWEycTJaQkFRNHAtaW1nLTFfMTc3MTk4MTIyMjAwMF9uYTFmbl9hR1Z5YnkxaVp5MTNZWEp0LmpwZz94LW9zcy1wcm9jZXNzPWltYWdlL3Jlc2l6ZSx3XzE5MjAsaF8xOTIwL2Zvcm1hdCx3ZWJwL3F1YWxpdHkscV84MCIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=FKE9f21X6axui5fxj6b6k3t52qRRflDP8p9L67znd97jXwZFpE1HQ1wDjkH8jqvsdWvKbSLhA0iOEZyQ3bAYOR0ONBQaVZ5XqRC~B-zPgIQ0nAOCczAf3B4HhZA3TpqzU2G27aj41AO8xcOGo9LNOvnASnLabPwA1vYOQT9blS08GtOIJD9wg-q-mUYfJKK6W5v2mvgNk~kMOcCAamuwU41l6duKHKxaXfJkXwnNmr67KqLiAn6VAaYBUlz-pFoao4j~MPMFZavKNTSMq06cpgpeEt~KD~VrnI5zh5t6YVpWCwI27pzcYJlQ2HFymXK7wB6Z0ckraw0tR6Qc0PQVsg__",
+  footCare: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/RaRQ8UxdtfH5a2q2ZBAQ4p-img-3_1771981210000_na1fn_Zm9vdC1jYXJlLWFic3RyYWN0.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L1JhUlE4VXhkdGZINWEycTJaQkFRNHAtaW1nLTNfMTc3MTk4MTIxMDAwMF9uYTFmbl9abTl2ZEMxallYSmxMV0ZpYzNSeVlXTjAuanBnP3gtb3NzLXByb2Nlc3M9aW1hZ2UvcmVzaXplLHdfMTkyMCxoXzE5MjAvZm9ybWF0LHdlYnAvcXVhbGl0eSxxXzgwIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk4NzYxNjAwfX19XX0_&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=H0kcEP9b0cKBVsHmsnBwuzr0OYP2L3Qs95C~-la5Qdk2JFGinZ-G1qQLeskcBnS~OinLGh8v-PrRiQZGkUZYoUzoqyKYgnALBOkViS9NAXFWIH0SSlbu9W5VGHYAkuOTuQolUHkhtYLXOAY41Irh-j5z-XcDFSqSNR6pvWGNW39zd3pcUR6I8DwHzh5KSCpT-byRojBGZ8Fln0lf68pDPzlqIFJ6qYWRN7HKUiO1iQkxW434yFa7MVCHgmdLkbaD3W0owTMX7ix2oc0JcPG3de799S6rSniYolJxCuVYjVTQAR9YA6HxqTnb2zjDYDxG-8Uh1NbfN2QBqej~sn60PA__",
+  cadeaubonBg: "https://private-us-east-1.manuscdn.com/sessionFile/mkpJFabzauv0Yhy8LTQZgX/sandbox/RaRQ8UxdtfH5a2q2ZBAQ4p-img-2_1771981220000_na1fn_Y2FkZWF1Ym9uLWJn.jpg?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvbWtwSkZhYnphdXYwWWh5OExUUVpnWC9zYW5kYm94L1JhUlE4VXhkdGZINWEycTJaQkFRNHAtaW1nLTJfMTc3MTk4MTIyMDAwMF9uYTFmbl9ZMkZrWldGMVltOXVMV0puLmpwZz94LW9zcy1wcm9jZXNzPWltYWdlL3Jlc2l6ZSx3XzE5MjAsaF8xOTIwL2Zvcm1hdCx3ZWJwL3F1YWxpdHkscV84MCIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=P18vPqHwmHlnrNkTZjNEuaVeoYHWRbVgu6fh8oV9480sUX076xXzfdQT7wncgn2stXxWqYrRJUXcPM19o9f1Dk1J8FlrrP4zFIymJjQi3ijta6AjiHdGOcuV~m9Ps0AF3~eIkQBegXFJqjo6yNe5H1Fp22edvV00Gjz4qcNDHLNkijkWNqmHtIGKE0m5v~QfYLhvlD2SkRe0zzb7nueLXN2~cXcM6TYwGRbLHW~~nKoayk6EhomZXlbK~Cr6hAkq6PhFAW9pctUgtC815cQHZJ0t0BXNSed1vgbaPDfP2PSAf7Q-L7MLde~vg8fAe7WxHdz3oKToSCkaTz5JIzoSFA__",
 };
 
 // Animation variants
@@ -64,7 +76,7 @@ function AnimatedSection({ children, className = "" }: { children: React.ReactNo
 // SVG Wave divider
 function WaveDivider({ flip = false, color = "var(--color-cream)" }: { flip?: boolean; color?: string }) {
   return (
-    <div className={`w-full overflow-hidden leading-[0] ${flip ? "rotate-180" : ""}`} style={{ marginTop: flip ? "-1px" : "-1px" }}>
+    <div className={`w-full overflow-hidden leading-[0] ${flip ? "rotate-180" : ""}`} style={{ marginTop: "-1px" }}>
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-[60px] sm:h-[80px] lg:h-[100px]">
         <path
           d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,40 1440,50 L1440,120 L0,120 Z"
@@ -75,7 +87,7 @@ function WaveDivider({ flip = false, color = "var(--color-cream)" }: { flip?: bo
   );
 }
 
-// Navigation
+// ==================== NAVIGATION ====================
 function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -91,7 +103,8 @@ function Navigation() {
     { href: "#over", label: "Over Mij" },
     { href: "#behandelingen", label: "Behandelingen" },
     { href: "#prijzen", label: "Prijzen" },
-    { href: "#advies", label: "Advies" },
+    { href: "#vergoedingen", label: "Vergoedingen" },
+    { href: "#cadeaubon", label: "Cadeaubon" },
     { href: "#contact", label: "Contact" },
   ];
 
@@ -120,7 +133,7 @@ function Navigation() {
         </a>
 
         {/* Desktop nav */}
-        <div className="hidden lg:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-7">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -190,22 +203,24 @@ function Navigation() {
   );
 }
 
-// Hero Section
+// ==================== HERO ====================
 function HeroSection() {
   return (
     <section id="home" className="relative min-h-[90vh] lg:min-h-screen flex items-center overflow-hidden">
-      {/* Background image */}
+      {/* Background: warm atmosphere image */}
       <div className="absolute inset-0">
         <img
-          src={IMAGES.hero}
-          alt="Professionele pedicure behandeling"
+          src={ATMOSPHERE.heroBg}
+          alt=""
           className="w-full h-full object-cover"
+          aria-hidden="true"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2C4A3E]/80 via-[#2C4A3E]/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#2C4A3E]/85 via-[#2C4A3E]/60 to-[#2C4A3E]/30" />
       </div>
 
       <div className="container relative z-10 pt-24 pb-16">
-        <div className="max-w-2xl">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Text */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -248,6 +263,26 @@ function HeroSection() {
               </a>
             </div>
           </motion.div>
+
+          {/* Real photo of Carla working */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="hidden lg:block"
+          >
+            <div className="relative">
+              <div
+                className="absolute -bottom-4 -right-4 w-full h-full rounded-3xl"
+                style={{ backgroundColor: "rgba(196,112,75,0.3)" }}
+              />
+              <img
+                src={PHOTOS.carlaWorking}
+                alt="Carla Jans aan het werk als medisch pedicure"
+                className="relative rounded-3xl w-full h-[500px] object-cover object-top shadow-2xl"
+              />
+            </div>
+          </motion.div>
         </div>
       </div>
 
@@ -263,13 +298,13 @@ function HeroSection() {
   );
 }
 
-// Trust badges
+// ==================== TRUST BADGES ====================
 function TrustBadges() {
   return (
     <section className="py-8 lg:py-10" style={{ backgroundColor: "#F5F0EB" }}>
       <div className="container">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-12 lg:gap-16">
-          <div className="flex items-center gap-3">
+          <a href="https://www.provoet.nl" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: "#2C4A3E" }}>
               <Shield size={22} className="text-white" />
             </div>
@@ -277,16 +312,16 @@ function TrustBadges() {
               <p className="font-semibold text-sm" style={{ fontFamily: "var(--font-body)", color: "#2C4A3E" }}>ProVoet</p>
               <p className="text-xs" style={{ fontFamily: "var(--font-body)", color: "#8B7355" }}>Erkend Lid</p>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
+          </a>
+          <a href="https://www.stichtingprocert.nl" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: "#C4704B" }}>
               <Award size={22} className="text-white" />
             </div>
             <div>
-              <p className="font-semibold text-sm" style={{ fontFamily: "var(--font-body)", color: "#2C4A3E" }}>ProCert</p>
+              <p className="font-semibold text-sm" style={{ fontFamily: "var(--font-body)", color: "#2C4A3E" }}>ProCert (KRP)</p>
               <p className="text-xs" style={{ fontFamily: "var(--font-body)", color: "#8B7355" }}>Kwaliteitsregister</p>
             </div>
-          </div>
+          </a>
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: "#2C4A3E" }}>
               <Star size={22} className="text-white" />
@@ -302,13 +337,13 @@ function TrustBadges() {
   );
 }
 
-// About Section
+// ==================== ABOUT ====================
 function AboutSection() {
   return (
     <section id="over" className="py-20 lg:py-28" style={{ backgroundColor: "#FDFBF7" }}>
       <div className="container">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          {/* Image */}
+          {/* Real photo: Carla lachend in praktijk */}
           <AnimatedSection>
             <div className="relative">
               <div
@@ -316,8 +351,8 @@ function AboutSection() {
                 style={{ backgroundColor: "#E8D5CC" }}
               />
               <img
-                src={IMAGES.about}
-                alt="Carla Jans - Medisch Pedicure"
+                src={PHOTOS.carlaSmiling}
+                alt="Carla Jans in haar praktijk in Velserbroek"
                 className="relative rounded-3xl w-full h-[500px] lg:h-[600px] object-cover object-top shadow-xl"
               />
             </div>
@@ -349,7 +384,7 @@ function AboutSection() {
               className="text-base lg:text-lg leading-relaxed mb-8"
               style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
             >
-              Ontdek het comfort van gezonde voeten – stap binnen en ervaar de expertise van een medische pedicure met passie. Als erkend lid van ProVoet en geregistreerd bij ProCert kunt u rekenen op vakkundige en kwalitatieve voetverzorging.
+              Ontdek het comfort van gezonde voeten – stap binnen en ervaar de expertise van een medische pedicure met passie. Als erkend lid van ProVoet en geregistreerd in het KwaliteitsRegister voor Pedicures (KRP) van ProCert kunt u rekenen op vakkundige en kwalitatieve voetverzorging.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <a
@@ -375,7 +410,7 @@ function AboutSection() {
   );
 }
 
-// Services Section
+// ==================== SERVICES ====================
 function ServicesSection() {
   const services = [
     {
@@ -478,7 +513,7 @@ function ServicesSection() {
   );
 }
 
-// Treatment Room Section
+// ==================== TREATMENT ROOM / PRAKTIJK ====================
 function TreatmentRoomSection() {
   return (
     <section className="py-16 lg:py-24" style={{ backgroundColor: "#FDFBF7" }}>
@@ -511,11 +546,12 @@ function TreatmentRoomSection() {
               Kan ik niet bij u langskomen? Geen probleem – ik bied ook behandelingen aan huis aan. Neem contact op om de mogelijkheden te bespreken.
             </p>
           </AnimatedSection>
+          {/* Real photo: Carla bij deur met ProVoet bord */}
           <AnimatedSection className="order-1 lg:order-2">
             <img
-              src={IMAGES.treatmentRoom}
-              alt="Behandelruimte Carla Jans Pedicure"
-              className="rounded-3xl w-full h-[350px] lg:h-[450px] object-cover shadow-xl"
+              src={PHOTOS.carlaDoor}
+              alt="Carla Jans bij de ingang van haar praktijk met ProVoet-bord"
+              className="rounded-3xl w-full h-[350px] lg:h-[450px] object-cover object-top shadow-xl"
             />
           </AnimatedSection>
         </div>
@@ -524,7 +560,7 @@ function TreatmentRoomSection() {
   );
 }
 
-// Prices Section
+// ==================== PRICES ====================
 function PricesSection() {
   const prices = [
     { name: "Basisbehandeling", price: "€ 37,00", description: "Volledige voetverzorging" },
@@ -599,7 +635,7 @@ function PricesSection() {
               className="text-center mt-6 text-sm"
               style={{ fontFamily: "var(--font-body)", color: "#8B7355" }}
             >
-              Alle prijzen zijn inclusief BTW. Cadeaubonnen beschikbaar – waarde in overleg.
+              Alle prijzen zijn inclusief BTW.
             </p>
           </div>
         </AnimatedSection>
@@ -608,65 +644,284 @@ function PricesSection() {
   );
 }
 
-// Advice Section
-function AdviceSection() {
+// ==================== PROVOET & PROCERT ====================
+function QualitySection() {
   return (
-    <section id="advies" className="relative">
-      <div className="py-20 lg:py-28" style={{ backgroundColor: "#FDFBF7" }}>
-        <div className="container">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <AnimatedSection>
-              <img
-                src={IMAGES.footCare}
-                alt="Voetverzorging tips"
-                className="rounded-3xl w-full h-[350px] lg:h-[450px] object-cover shadow-xl"
-              />
-            </AnimatedSection>
-            <AnimatedSection>
-              <span
-                className="inline-block text-sm font-semibold tracking-widest uppercase mb-4"
-                style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+    <section className="py-16 lg:py-24" style={{ backgroundColor: "#FDFBF7" }}>
+      <div className="container">
+        <AnimatedSection className="text-center mb-14">
+          <span
+            className="inline-block text-sm font-semibold tracking-widest uppercase mb-4"
+            style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+          >
+            Kwaliteit & Vakmanschap
+          </span>
+          <h2
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4"
+            style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
+          >
+            Erkend en Geregistreerd
+          </h2>
+        </AnimatedSection>
+
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          {/* ProVoet */}
+          <AnimatedSection>
+            <div
+              className="p-8 rounded-2xl h-full"
+              style={{ backgroundColor: "#F5F0EB", border: "1px solid rgba(196,112,75,0.15)" }}
+            >
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5"
+                style={{ backgroundColor: "#2C4A3E" }}
               >
-                Pedicure Advies
-              </span>
-              <h2
-                className="text-3xl sm:text-4xl font-bold mb-6 leading-tight"
+                <Shield size={28} className="text-white" />
+              </div>
+              <h3
+                className="text-2xl font-bold mb-4"
                 style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
               >
-                Tips voor gezonde voeten
-              </h2>
-              <div className="space-y-4">
-                {[
-                  "Was uw voeten liever niet met zeep – dit droogt de huid uit. Gebruik een speciale voetencreme.",
-                  "Droog uw voeten goed af, vooral tussen de tenen, en trek niet direct uw sokken aan.",
-                  "Voorkom ingroeiende teennagels door de nagels niet te kort te knippen.",
-                  "Draag geen knellende schoenen – koop schoenen aan het einde van de dag wanneer uw voeten iets meer opgezwollen zijn.",
-                  "Let op de breedte van de schoen, dit is net zo belangrijk als de lengte.",
-                  "Bij kloven: laat u door uw pedicure behandelen om veel pijn te voorkomen.",
-                ].map((tip, i) => (
-                  <div key={i} className="flex gap-3">
-                    <div
-                      className="w-2 h-2 rounded-full mt-2.5 shrink-0"
-                      style={{ backgroundColor: "#C4704B" }}
-                    />
-                    <p
-                      className="text-base leading-relaxed"
-                      style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
-                    >
-                      {tip}
-                    </p>
-                  </div>
-                ))}
+                ProVoet
+              </h3>
+              <p
+                className="text-base leading-relaxed mb-4"
+                style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+              >
+                ProVoet is de landelijke brancheorganisatie voor de pedicure in Nederland met circa 13.500 leden. Als erkend lid van ProVoet beschik ik over een branche-erkend vakdiploma en volg ik verplichte bij- en nascholing om mijn kennis actueel te houden.
+              </p>
+              <p
+                className="text-base leading-relaxed mb-6"
+                style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+              >
+                Leden van ProVoet staan voor kwaliteit, hygiëne en professionaliteit. U kunt erop vertrouwen dat uw behandeling voldoet aan de hoogste branchenormen.
+              </p>
+              <a
+                href="https://www.provoet.nl"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+                style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+              >
+                Bezoek ProVoet.nl <ExternalLink size={14} />
+              </a>
+            </div>
+          </AnimatedSection>
+
+          {/* ProCert / KRP */}
+          <AnimatedSection>
+            <div
+              className="p-8 rounded-2xl h-full"
+              style={{ backgroundColor: "#F5F0EB", border: "1px solid rgba(196,112,75,0.15)" }}
+            >
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5"
+                style={{ backgroundColor: "#C4704B" }}
+              >
+                <Award size={28} className="text-white" />
               </div>
-            </AnimatedSection>
-          </div>
+              <h3
+                className="text-2xl font-bold mb-4"
+                style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
+              >
+                ProCert – KRP
+              </h3>
+              <p
+                className="text-base leading-relaxed mb-4"
+                style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+              >
+                ProCert beheert het KwaliteitsRegister voor Pedicures (KRP). Dit register maakt de kwaliteit in de pedicurebranche inzichtelijk voor zowel cliënten als zorgverzekeraars.
+              </p>
+              <p
+                className="text-base leading-relaxed mb-6"
+                style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+              >
+                Als KRP-geregistreerde pedicure voldoe ik aan strenge kwaliteitseisen, beschik ik over de juiste diploma's en volg ik doorlopend bij- en nascholing. Dit is ook een voorwaarde voor vergoeding door veel zorgverzekeraars.
+              </p>
+              <a
+                href="https://www.stichtingprocert.nl"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+                style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+              >
+                Bezoek ProCert.nl <ExternalLink size={14} />
+              </a>
+            </div>
+          </AnimatedSection>
         </div>
       </div>
     </section>
   );
 }
 
-// Review Section
+// ==================== INSURANCE / VERGOEDINGEN ====================
+function InsuranceSection() {
+  return (
+    <section id="vergoedingen" className="relative">
+      <WaveDivider color="#2C4A3E" />
+      <div className="py-20 lg:py-28" style={{ backgroundColor: "#2C4A3E" }}>
+        <div className="container">
+          <AnimatedSection className="text-center mb-14">
+            <span
+              className="inline-block text-sm font-semibold tracking-widest uppercase mb-4"
+              style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+            >
+              Zorgvergoedingen
+            </span>
+            <h2
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4"
+              style={{ fontFamily: "var(--font-display)", color: "#F5F0EB" }}
+            >
+              Vergoeding door uw zorgverzekeraar
+            </h2>
+            <p
+              className="text-base lg:text-lg max-w-3xl mx-auto"
+              style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.75)" }}
+            >
+              Een behandeling door een medisch pedicure kan in bepaalde gevallen (gedeeltelijk) vergoed worden vanuit uw basis- of aanvullende verzekering.
+            </p>
+          </AnimatedSection>
+
+          <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+            {/* Basisverzekering */}
+            <AnimatedSection>
+              <div
+                className="p-8 rounded-2xl h-full"
+                style={{ backgroundColor: "rgba(245,240,235,0.08)", border: "1px solid rgba(245,240,235,0.12)" }}
+              >
+                <h3
+                  className="text-xl font-bold mb-4"
+                  style={{ fontFamily: "var(--font-display)", color: "#F5F0EB" }}
+                >
+                  Basisverzekering
+                </h3>
+                <div className="space-y-3">
+                  {[
+                    "Vergoeding bij diabetes mellitus met verhoogd risico op voetulcera",
+                    "Zorgprofielen 2, 3 en 4 worden vergoed vanuit de basisverzekering",
+                    "Zorgprofiel 1 valt onder de aanvullende verzekering",
+                    "Een doorverwijzing van uw huisarts is vereist",
+                  ].map((item, i) => (
+                    <div key={i} className="flex gap-3">
+                      <CheckCircle size={18} className="shrink-0 mt-0.5" style={{ color: "#C4704B" }} />
+                      <p className="text-sm leading-relaxed" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.8)" }}>
+                        {item}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </AnimatedSection>
+
+            {/* Aanvullende verzekering */}
+            <AnimatedSection>
+              <div
+                className="p-8 rounded-2xl h-full"
+                style={{ backgroundColor: "rgba(245,240,235,0.08)", border: "1px solid rgba(245,240,235,0.12)" }}
+              >
+                <h3
+                  className="text-xl font-bold mb-4"
+                  style={{ fontFamily: "var(--font-display)", color: "#F5F0EB" }}
+                >
+                  Aanvullende verzekering
+                </h3>
+                <div className="space-y-3">
+                  {[
+                    "Mogelijk bij reumatoïde artritis, MS, Parkinson of dwarslaesie",
+                    "Diabetes zorgprofiel 1 en overige medisch noodzakelijke klachten",
+                    "Geen eigen risico bij vergoeding uit aanvullende verzekering",
+                    "Vaak is een gecontracteerde medisch pedicure een voorwaarde",
+                  ].map((item, i) => (
+                    <div key={i} className="flex gap-3">
+                      <CheckCircle size={18} className="shrink-0 mt-0.5" style={{ color: "#C4704B" }} />
+                      <p className="text-sm leading-relaxed" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.8)" }}>
+                        {item}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </AnimatedSection>
+          </div>
+
+          {/* Disclaimer */}
+          <AnimatedSection className="mt-10">
+            <div
+              className="max-w-3xl mx-auto p-6 rounded-2xl text-center"
+              style={{ backgroundColor: "rgba(196,112,75,0.15)", border: "1px solid rgba(196,112,75,0.25)" }}
+            >
+              <p
+                className="text-sm leading-relaxed"
+                style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.85)" }}
+              >
+                <strong>Let op:</strong> Vergoedingen verschillen per verzekeraar en per polis. Raadpleeg altijd uw eigen zorgverzekeraar voor uw persoonlijke situatie en polisvoorwaarden. Ik help u graag met eventuele vragen over de vergoedingsmogelijkheden.
+              </p>
+            </div>
+          </AnimatedSection>
+        </div>
+      </div>
+      <WaveDivider flip color="#2C4A3E" />
+    </section>
+  );
+}
+
+// ==================== ADVICE ====================
+function AdviceSection() {
+  return (
+    <section id="advies" className="py-20 lg:py-28" style={{ backgroundColor: "#FDFBF7" }}>
+      <div className="container">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <AnimatedSection>
+            <img
+              src={ATMOSPHERE.footCare}
+              alt="Voetverzorging producten en materialen"
+              className="rounded-3xl w-full h-[350px] lg:h-[450px] object-cover shadow-xl"
+            />
+          </AnimatedSection>
+          <AnimatedSection>
+            <span
+              className="inline-block text-sm font-semibold tracking-widest uppercase mb-4"
+              style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+            >
+              Pedicure Advies
+            </span>
+            <h2
+              className="text-3xl sm:text-4xl font-bold mb-6 leading-tight"
+              style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
+            >
+              Tips voor gezonde voeten
+            </h2>
+            <div className="space-y-4">
+              {[
+                "Was uw voeten liever niet met zeep – dit droogt de huid uit. Gebruik een speciale voetencreme.",
+                "Droog uw voeten goed af, vooral tussen de tenen, en trek niet direct uw sokken aan.",
+                "Voorkom ingroeiende teennagels door de nagels niet te kort te knippen.",
+                "Draag geen knellende schoenen – koop schoenen aan het einde van de dag wanneer uw voeten iets meer opgezwollen zijn.",
+                "Let op de breedte van de schoen, dit is net zo belangrijk als de lengte.",
+                "Bij kloven: laat u door uw pedicure behandelen om veel pijn te voorkomen.",
+              ].map((tip, i) => (
+                <div key={i} className="flex gap-3">
+                  <div
+                    className="w-2 h-2 rounded-full mt-2.5 shrink-0"
+                    style={{ backgroundColor: "#C4704B" }}
+                  />
+                  <p
+                    className="text-base leading-relaxed"
+                    style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+                  >
+                    {tip}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </AnimatedSection>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ==================== REVIEW ====================
 function ReviewSection() {
   return (
     <section className="py-16 lg:py-20" style={{ backgroundColor: "#F5F0EB" }}>
@@ -701,7 +956,110 @@ function ReviewSection() {
   );
 }
 
-// Contact Section
+// ==================== CADEAUBON ====================
+function CadeaubonSection() {
+  return (
+    <section id="cadeaubon" className="py-20 lg:py-28" style={{ backgroundColor: "#FDFBF7" }}>
+      <div className="container">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          {/* Text */}
+          <AnimatedSection>
+            <span
+              className="inline-block text-sm font-semibold tracking-widest uppercase mb-4"
+              style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+            >
+              Cadeau
+            </span>
+            <h2
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 leading-tight"
+              style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
+            >
+              Geef het cadeau
+              <br />van verzorgde voeten
+            </h2>
+            <p
+              className="text-base lg:text-lg leading-relaxed mb-6"
+              style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+            >
+              Iedereen vindt het leuk om een cadeau te ontvangen, maar wat geef je iemand tegenwoordig? Met een cadeaubon voor Carla Jans Pedicure laat je zien dat je om iemand geeft en dat je zijn of haar gezondheid belangrijk vindt.
+            </p>
+            <p
+              className="text-base lg:text-lg leading-relaxed mb-8"
+              style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+            >
+              In overleg met Carla kunt u zelf de waarde van de cadeaubon bepalen. Neem telefonisch contact op om een cadeaubon aan te vragen.
+            </p>
+            <a
+              href="tel:023-7502740"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-base font-semibold transition-all duration-300 hover:scale-[1.03]"
+              style={{ backgroundColor: "#C4704B", color: "#fff", fontFamily: "var(--font-body)" }}
+            >
+              <Gift size={18} />
+              Bestel een Cadeaubon
+            </a>
+          </AnimatedSection>
+
+          {/* Cadeaubon preview */}
+          <AnimatedSection>
+            <div className="relative">
+              <div
+                className="rounded-2xl overflow-hidden shadow-2xl"
+                style={{ aspectRatio: "16/10" }}
+              >
+                <div className="relative w-full h-full">
+                  <img
+                    src={ATMOSPHERE.cadeaubonBg}
+                    alt=""
+                    className="w-full h-full object-cover"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+                    <p
+                      className="text-sm tracking-widest uppercase mb-2"
+                      style={{ fontFamily: "var(--font-body)", color: "#8B7355" }}
+                    >
+                      Pedicurepraktijk
+                    </p>
+                    <h3
+                      className="text-3xl sm:text-4xl font-bold mb-1"
+                      style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
+                    >
+                      Carla Jans
+                    </h3>
+                    <p
+                      className="text-sm tracking-widest uppercase mb-6"
+                      style={{ fontFamily: "var(--font-body)", color: "#C4704B" }}
+                    >
+                      Medisch Pedicure
+                    </p>
+                    <div
+                      className="w-24 h-[1px] mb-6"
+                      style={{ backgroundColor: "#C4704B" }}
+                    />
+                    <p
+                      className="text-2xl font-bold mb-2"
+                      style={{ fontFamily: "var(--font-display)", color: "#2C4A3E" }}
+                    >
+                      Cadeaubon
+                    </p>
+                    <p
+                      className="text-sm"
+                      style={{ fontFamily: "var(--font-body)", color: "#5A4A3A" }}
+                    >
+                      Waarde: in overleg
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </AnimatedSection>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ==================== CONTACT ====================
 function ContactSection() {
   return (
     <section id="contact" className="relative">
@@ -742,11 +1100,10 @@ function ContactSection() {
                     <p className="font-semibold text-sm mb-1" style={{ fontFamily: "var(--font-body)", color: "#F5F0EB" }}>
                       Telefoon
                     </p>
-                    <a href="tel:023-7502740" className="text-base hover:underline" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.75)" }}>
+                    <a href="tel:023-7502740" className="text-base hover:underline block" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.75)" }}>
                       023-7502740
                     </a>
-                    <br />
-                    <a href="tel:06-53708674" className="text-base hover:underline" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.75)" }}>
+                    <a href="tel:06-53708674" className="text-base hover:underline block" style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.75)" }}>
                       06-53708674
                     </a>
                   </div>
@@ -792,14 +1149,13 @@ function ContactSection() {
               </div>
             </AnimatedSection>
 
-            {/* Map / CTA card */}
+            {/* Map */}
             <AnimatedSection>
               <div
-                className="rounded-3xl p-8 lg:p-10 h-full flex flex-col justify-between"
+                className="rounded-3xl p-6 lg:p-8 h-full flex flex-col"
                 style={{ backgroundColor: "rgba(245,240,235,0.08)", border: "1px solid rgba(245,240,235,0.12)" }}
               >
-                {/* Map embed */}
-                <div className="rounded-2xl overflow-hidden mb-8 h-[250px] lg:h-[300px]">
+                <div className="rounded-2xl overflow-hidden flex-1 min-h-[300px] lg:min-h-[400px]">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2430.5!2d4.6567!3d52.4325!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c5f0a0a0a0a0a0%3A0x0!2sJ.+Paxtonstraat+77%2C+1992+BN+Velserbroek!5e0!3m2!1snl!2snl!4v1700000000000!5m2!1snl!2snl"
                     width="100%"
@@ -811,29 +1167,6 @@ function ContactSection() {
                     title="Locatie Carla Jans Pedicure"
                   />
                 </div>
-
-                <div>
-                  <h3
-                    className="text-xl font-bold mb-3"
-                    style={{ fontFamily: "var(--font-display)", color: "#F5F0EB" }}
-                  >
-                    Cadeaubon
-                  </h3>
-                  <p
-                    className="text-sm mb-6 leading-relaxed"
-                    style={{ fontFamily: "var(--font-body)", color: "rgba(245,240,235,0.7)" }}
-                  >
-                    Op zoek naar een origineel cadeau? Met een cadeaubon voor Carla Jans Pedicure laat u zien dat u om iemand geeft. De waarde bepaalt u zelf in overleg.
-                  </p>
-                  <a
-                    href="tel:023-7502740"
-                    className="inline-flex items-center justify-center gap-2 w-full px-6 py-4 rounded-full text-base font-semibold transition-all duration-300 hover:scale-[1.02]"
-                    style={{ backgroundColor: "#C4704B", color: "#fff", fontFamily: "var(--font-body)" }}
-                  >
-                    <Phone size={18} />
-                    Bel voor een Afspraak
-                  </a>
-                </div>
               </div>
             </AnimatedSection>
           </div>
@@ -843,7 +1176,7 @@ function ContactSection() {
   );
 }
 
-// Footer
+// ==================== FOOTER ====================
 function Footer() {
   return (
     <footer className="py-10" style={{ backgroundColor: "#1E3A30" }}>
@@ -895,7 +1228,7 @@ function Footer() {
   );
 }
 
-// Main Home Page
+// ==================== MAIN HOME PAGE ====================
 export default function Home() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#FDFBF7" }}>
@@ -906,8 +1239,11 @@ export default function Home() {
       <ServicesSection />
       <TreatmentRoomSection />
       <PricesSection />
+      <QualitySection />
+      <InsuranceSection />
       <AdviceSection />
       <ReviewSection />
+      <CadeaubonSection />
       <ContactSection />
       <Footer />
     </div>
