@@ -32,3 +32,21 @@
 - [ ] Google Reviews placeholder/widget ruimte
 - [ ] Carla instellen als admin in de database
 - [ ] SMTP-wachtwoord van Hostinger invullen
+
+
+## Fase 4: Supabase Migration (IN PROGRESS)
+- [ ] Create Postgres schema in Supabase (users, services, appointments, settings tables)
+- [ ] Set up Row Level Security (RLS) policies for data protection
+- [ ] Migrate existing data from MySQL to Postgres (if any)
+- [ ] Remove Manus OAuth SDK integration
+- [ ] Implement Supabase Auth (email/password + social providers)
+- [ ] Update OAuth callback handler to use Supabase session management
+- [ ] Replace Drizzle ORM with Supabase client (supabase-js)
+- [ ] Update server/db.ts to use Supabase PostgREST API
+- [ ] Migrate all database queries to Supabase client
+- [ ] Update environment variables to use Supabase credentials
+- [ ] Install Supabase CLI and set up local development
+- [ ] Configure remote production environment on Supabase
+- [ ] Test all authentication and database operations
+- [ ] Push changes to GitHub supabase-migration branch
+- [ ] Create comprehensive migration documentation
